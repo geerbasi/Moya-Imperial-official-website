@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>摩亚帝国科技部 · 政务内容管理</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{background:#eef2f7;font-family:system-ui;padding:30px;}
+        .card{max-width:1200px;margin:0 auto;background:white;border-radius:32px;padding:30px;box-shadow:0 10px 25px rgba(0,0,0,0.1);}
+        input,textarea{width:100%;padding:12px;margin:8px 0 16px;border-radius:28px;border:1px solid #ccc;font-family:inherit;}
+        button{background:#1f6392;color:white;border:none;padding:10px 20px;border-radius:40px;cursor:pointer;font-weight:bold;margin-right:8px;margin-top:8px;}
+        button.danger{background:#b91c1c;}
+        button.success{background:#2c7cb6;}
+        hr{margin:24px 0;}
+        .item{background:#f4f7fc;border-radius:20px;padding:16px;margin-bottom:16px;border-left:4px solid #2c7cb6;}
+        .item h4{margin-bottom:8px;color:#135b8d;}
+        .tabs{display:flex;gap:8px;margin-bottom:24px;border-bottom:1px solid #ddd;padding-bottom:12px;flex-wrap:wrap;}
+        .tab{background:#e2e8f0;color:#1e2a3e;}
+        .tab.active{background:#1f6392;color:white;}
+        .error{color:#c23d3d;margin-top:12px;}
+        .edit-group{display:inline-block;margin:6px 6px 0 0;}
+        .full-edit-container{background:white;border-radius:32px;padding:30px;max-width:900px;margin:20px auto;}
+        .full-edit-container textarea{width:100%;height:300px;border-radius:20px;padding:16px;}
+        .export-bar{background:#e8f0fe;border-radius:28px;padding:16px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;}
+    </style>
+</head>
+<body>
+<div class="card" id="loginPanel">
+    <h2>🔐 政务内容管理后台</h2>
+    <p style="color:#6c7a8e; margin-bottom:16px;">演示密码: <strong>admin123</strong></p>
+    <input type="password" id="adminPwd" placeholder="请输入管理员密码">
+    <button id="loginBtn">登录系统</button>
+    <div id="loginError" class="error"></div>
+</div>
+
+<div id="adminPanel" style="display:none;">
+    <div class="card">
+        <div class="export-bar">
+            <span style="font-weight:bold;">📦 数据管理</span>
+            <div><button id="exportDataBtn" class="success">📤 导出 data.json</button><span style="font-size:12px; margin-left:12px;">导出后覆盖项目中的 data.json 并上传</span></div>
+        </div>
+        <h2>📋 摩亚帝国科技部 · 政务内容管理</h2>
+        <div class="tabs">
+            <button class="tab active" data-tab="announcement">📰 政务发布</button>
+            <button class="tab" data-tab="policy">📖 政策解读</button>
+            <button class="tab" data-tab="leaders">👥 部领导</button>
+            <button class="tab" data-tab="supervision">⚖️ 驻部检察监察组</button>
+            <button class="tab" data-tab="internal">📂 内设机构</button>
+            <button class="tab" data-tab="institution">🏢 事业单位</button>
+        </div>
+
+        <div id="tabAnnouncement" class="tab-content">
+            <h3>➕ 发布新政务信息</h3>
+            <input type="text" id="annTitle" placeholder="标题">
+            <input type="date" id="annDate">
+            <input type="text" id="annDepartment" placeholder="发布部门">
+            <input type="text" id="annSummary" placeholder="摘要">
+            <textarea id="annFullContent" rows="5" placeholder="完整正文"></textarea>
+            <button id="publishAnnBtn">发布</button>
+            <hr><h3>📋 现有政务发布</h3>
+            <div id="announcementList"></div>
+        </div>
+
+        <div id="tabPolicy" class="tab-content" style="display:none;">
+            <h3>➕ 发布新政策解读</h3>
+            <input type="text" id="polTitle" placeholder="标题">
+            <input type="date" id="polDate">
+            <input type="text" id="polAuthor" placeholder="作者">
+            <input type="text" id="polSummary" placeholder="摘要">
+            <textarea id="polFullContent" rows="5" placeholder="完整解读正文"></textarea>
+            <button id="publishPolBtn">发布解读</button>
+            <hr><h3>📋 现有政策解读</h3>
+            <div id="policyList"></div>
+        </div>
+
+        <div id="tabLeaders" class="tab-content" style="display:none;">
+            <button id="addLeaderBtn">+ 新增部领导</button><hr>
+            <div id="leadersList"></div>
+        </div>
+
+        <div id="tabSupervision" class="tab-content" style="display:none;">
+            <button id="addSupervisionBtn">+ 新增监察组条目</button><hr>
+            <div id="supervisionList"></div>
+        </div>
+
+        <div id="tabInternal" class="tab-content" style="display:none;">
+            <button id="addInternalBtn">+ 新增内设机构</button><hr>
+            <div id="internalList"></div>
+        </div>
+
+        <div id="tabInstitution" class="tab-content" style="display:none;">
+            <button id="addInstitutionBtn">+ 新增事业单位</button><hr>
+            <div id="institutionList"></div>
+        </div>
+
+        <button id="logoutBtn" class="danger" style="margin-top:24px;">退出登录</button>
+    </div>
+</div>
+
+<script>
+    const STORAGE = {
+        announcement: 'moya_announcement',
+        policy: 'moya_policy',
+        leaders: 'moya_leaders',
+        supervision: 'moya_supervision',
+        internal: 'moya_internal',
+        institution: 'moya_institution'
+    };
+
+    const defaultData = {
+        announcement: [{ id:'a1', title:'关于推动星际科技创新的若干意见', date:'2025-04-27', department:'办公厅', summary:'推动星际科技高质量发展...', fullContent:'这里是完整的政策正文。' }],
+        policy: [{ id:'p1', title:'《星际科技成果转化条例》解读', date:'2025-04-26', author:'政策研究室', summary:'详细解读转化流程及激励措施...', fullContent:'这里是完整的解读正文。' }],
+        leaders: [{ id:'l1', name:'张伟', position:'部长', desc:'负责全面工作，分管战略规划与星际合作。' }],
+        supervision: [{ id:'s1', title:'机构概况', content:'负责监督科技部及直属单位纪律检查、廉政教育、信访举报核查等工作。' }],
+        internal: [{ id:'i1', name:'办公厅', desc:'负责机关日常运转工作。' }],
+        institution: [{ id:'inst1', name:'科技发展研究中心', desc:'从事科技战略、政策、预测等方面的研究。' }]
+    };
+
+    function init(){ for(const[k,v]of Object.entries(defaultData)) if(!localStorage.getItem(STORAGE[k])) localStorage.setItem(STORAGE[k],JSON.stringify(v)); }
+    function getData(key){ return JSON.parse(localStorage.getItem(STORAGE[key]))||[]; }
+    function setData(key,data){ localStorage.setItem(STORAGE[key],JSON.stringify(data)); }
+    function escapeHtml(s){if(!s)return '';return s.replace(/[&<>]/g,function(m){return m==='&'?'&amp;':m==='<'?'&lt;':'&gt;';});}
+    function saveAndRerender(type){ 
+        if(type==='announcement') renderAnnouncement();
+        if(type==='policy') renderPolicy();
+        if(type==='leaders') renderLeaders();
+        if(type==='supervision') renderSupervision();
+        if(type==='internal') renderInternal();
+        if(type==='institution') renderInstitution();
+    }
+
+    function renderAnnouncement(){
+        const items = getData('announcement');
+        document.getElementById('announcementList').innerHTML = items.map(n => `<div class="item"><h4>📄 ${escapeHtml(n.title)} <span style="font-size:12px;">(${n.date} / ${escapeHtml(n.department)})</span></h4><p>📌 摘要：${escapeHtml(n.summary)}</p><div><button onclick="updateField('announcement','${n.id}','title')">修改标题</button><button onclick="updateField('announcement','${n.id}','date')">修改日期</button><button onclick="updateField('announcement','${n.id}','department')">修改部门</button><button onclick="updateField('announcement','${n.id}','summary')">修改摘要</button><button onclick="openFullEditor('announcement','${n.id}')">修改正文</button><button class="danger" onclick="deleteItem('announcement','${n.id}')">删除</button></div></div>`).join('');
+    }
+    document.getElementById('publishAnnBtn')?.addEventListener('click',()=>{
+        let title=document.getElementById('annTitle').value, date=document.getElementById('annDate').value, dept=document.getElementById('annDepartment').value, summary=document.getElementById('annSummary').value, full=document.getElementById('annFullContent').value;
+        if(!title||!date||!dept) return alert('请填写标题、日期、发布部门');
+        let items=getData('announcement');
+        items.unshift({id:Date.now().toString(), title, date, department:dept, summary, fullContent:full});
+        setData('announcement',items); renderAnnouncement();
+        document.getElementById('annTitle').value=''; document.getElementById('annDate').value=''; document.getElementById('annDepartment').value='';
+        document.getElementById('annSummary').value=''; document.getElementById('annFullContent').value='';
+        alert('发布成功');
+    });
+
+    function renderPolicy(){
+        const items = getData('policy');
+        document.getElementById('policyList').innerHTML = items.map(n => `<div class="item"><h4>📖 ${escapeHtml(n.title)} <span style="font-size:12px;">(${n.date} / ${escapeHtml(n.author)})</span></h4><p>📌 摘要：${escapeHtml(n.summary)}</p><div><button onclick="updateField('policy','${n.id}','title')">修改标题</button><button onclick="updateField('policy','${n.id}','date')">修改日期</button><button onclick="updateField('policy','${n.id}','author')">修改作者</button><button onclick="updateField('policy','${n.id}','summary')">修改摘要</button><button onclick="openFullEditor('policy','${n.id}')">修改正文</button><button class="danger" onclick="deleteItem('policy','${n.id}')">删除</button></div></div>`).join('');
+    }
+    document.getElementById('publishPolBtn')?.addEventListener('click',()=>{
+        let title=document.getElementById('polTitle').value, date=document.getElementById('polDate').value, author=document.getElementById('polAuthor').value, summary=document.getElementById('polSummary').value, full=document.getElementById('polFullContent').value;
+        if(!title||!date||!author) return alert('请填写标题、日期、作者');
+        let items=getData('policy');
+        items.unshift({id:Date.now().toString(), title, date, author, summary, fullContent:full});
+        setData('policy',items); renderPolicy();
+        document.getElementById('polTitle').value=''; document.getElementById('polDate').value=''; document.getElementById('polAuthor').value='';
+        document.getElementById('polSummary').value=''; document.getElementById('polFullContent').value='';
+        alert('发布成功');
+    });
+
+    function renderLeaders(){
+        const items = getData('leaders');
+        document.getElementById('leadersList').innerHTML = items.map(l => `<div class="item"><h4>👤 ${escapeHtml(l.name)}（${escapeHtml(l.position)}）</h4><p>${escapeHtml(l.desc)}</p><div><button onclick="updateField('leaders','${l.id}','name')">修改姓名</button><button onclick="updateField('leaders','${l.id}','position')">修改职位</button><button onclick="updateField('leaders','${l.id}','desc')">修改描述</button><button class="danger" onclick="deleteItem('leaders','${l.id}')">删除</button></div></div>`).join('');
+    }
+    document.getElementById('addLeaderBtn')?.addEventListener('click',()=>{
+        let name=prompt('姓名'), pos=prompt('职位'), desc=prompt('描述');
+        if(name&&pos){ let arr=getData('leaders'); arr.push({id:Date.now().toString(), name, position:pos, desc}); setData('leaders',arr); renderLeaders(); }
+    });
+
+    function renderSupervision(){
+        const items = getData('supervision');
+        document.getElementById('supervisionList').innerHTML = items.map(s => `<div class="item"><h4>⚖️ ${escapeHtml(s.title)}</h4><p>${escapeHtml(s.content)}</p><div><button onclick="updateField('supervision','${s.id}','title')">修改标题</button><button onclick="updateField('supervision','${s.id}','content')">修改内容</button><button class="danger" onclick="deleteItem('supervision','${s.id}')">删除</button></div></div>`).join('');
+    }
+    document.getElementById('addSupervisionBtn')?.addEventListener('click',()=>{
+        let title=prompt('标题'), content=prompt('内容');
+        if(title&&content){ let arr=getData('supervision'); arr.push({id:Date.now().toString(), title, content}); setData('supervision',arr); renderSupervision(); }
+    });
+
+    function renderInternal(){
+        const items = getData('internal');
+        document.getElementById('internalList').innerHTML = items.map(i => `<div class="item"><h4>📂 ${escapeHtml(i.name)}</h4><p>${escapeHtml(i.desc)}</p><div><button onclick="updateField('internal','${i.id}','name')">修改名称</button><button onclick="updateField('internal','${i.id}','desc')">修改描述</button><button class="danger" onclick="deleteItem('internal','${i.id}')">删除</button></div></div>`).join('');
+    }
+    document.getElementById('addInternalBtn')?.addEventListener('click',()=>{
+        let name=prompt('机构名称'), desc=prompt('描述');
+        if(name){ let arr=getData('internal'); arr.push({id:Date.now().toString(), name, desc}); setData('internal',arr); renderInternal(); }
+    });
+
+    function renderInstitution(){
+        const items = getData('institution');
+        document.getElementById('institutionList').innerHTML = items.map(inst => `<div class="item"><h4>🏢 ${escapeHtml(inst.name)}</h4><p>${escapeHtml(inst.desc)}</p><div><button onclick="updateField('institution','${inst.id}','name')">修改名称</button><button onclick="updateField('institution','${inst.id}','desc')">修改描述</button><button class="danger" onclick="deleteItem('institution','${inst.id}')">删除</button></div></div>`).join('');
+    }
+    document.getElementById('addInstitutionBtn')?.addEventListener('click',()=>{
+        let name=prompt('单位名称'), desc=prompt('描述');
+        if(name){ let arr=getData('institution'); arr.push({id:Date.now().toString(), name, desc}); setData('institution',arr); renderInstitution(); }
+    });
+
+    window.updateField = (type, id, field) => {
+        let arr = getData(type);
+        let item = arr.find(i => i.id === id);
+        if(!item) return;
+        let newVal = prompt(`修改 ${field}`, item[field] || '');
+        if(newVal !== null && newVal !== item[field]){
+            item[field] = newVal;
+            setData(type, arr);
+            saveAndRerender(type);
+        }
+    };
+    window.deleteItem = (type, id) => { if(confirm('确认删除？')){ let arr=getData(type); arr=arr.filter(i=>i.id!==id); setData(type,arr); saveAndRerender(type); } };
+    
+    window.openFullEditor = (type, id) => {
+        let arr = getData(type);
+        let item = arr.find(i => i.id === id);
+        if(!item) return;
+        const editorDiv = document.createElement('div');
+        editorDiv.style.position = 'fixed'; editorDiv.style.top='0'; editorDiv.style.left='0'; editorDiv.style.width='100%'; editorDiv.style.height='100%';
+        editorDiv.style.background='rgba(0,0,0,0.7)'; editorDiv.style.display='flex'; editorDiv.style.alignItems='center'; editorDiv.style.justifyContent='center'; editorDiv.style.zIndex='9999';
+        editorDiv.innerHTML = `<div class="full-edit-container"><h3>✏️ 修改正文</h3><p>${escapeHtml(item.title)}</p><textarea id="fullEditorContent">${escapeHtml(item.fullContent)}</textarea><div><button id="cancelFullEdit">取消</button><button id="saveFullEdit">确认修改</button></div></div>`;
+        document.body.appendChild(editorDiv);
+        document.getElementById('cancelFullEdit').onclick = () => editorDiv.remove();
+        document.getElementById('saveFullEdit').onclick = () => {
+            item.fullContent = document.getElementById('fullEditorContent').value;
+            setData(type, arr);
+            saveAndRerender(type);
+            alert('正文已更新');
+            editorDiv.remove();
+        };
+    };
+
+    // 导出数据（固定文件名，覆盖模式）
+// 替换原来的导出按钮代码为：
+document.getElementById('exportDataBtn')?.addEventListener('click', () => {
+    const allData = {};
+    for (const [key, storageKey] of Object.entries(STORAGE)) {
+        allData[storageKey] = getData(key);
+    }
+    allData.version = Date.now();
+    allData.lastUpdate = new Date().toLocaleString('zh-CN');
+    const dataStr = JSON.stringify(allData, null, 2);
+    
+    // 复制到剪贴板
+    navigator.clipboard.writeText(dataStr).then(() => {
+        alert('✅ 数据已复制到剪贴板！请打开 data.json，全选粘贴覆盖');
+    }).catch(() => {
+        alert('复制失败，请手动复制');
+    });
+});
+
+    const tabs=document.querySelectorAll('.tab'), contents={
+        announcement:document.getElementById('tabAnnouncement'),
+        policy:document.getElementById('tabPolicy'),
+        leaders:document.getElementById('tabLeaders'),
+        supervision:document.getElementById('tabSupervision'),
+        internal:document.getElementById('tabInternal'),
+        institution:document.getElementById('tabInstitution')
+    };
+    tabs.forEach(btn=>{btn.addEventListener('click',()=>{let tab=btn.getAttribute('data-tab');tabs.forEach(b=>b.classList.remove('active'));btn.classList.add('active');Object.values(contents).forEach(c=>c.style.display='none');contents[tab].style.display='block';if(tab==='announcement')renderAnnouncement();if(tab==='policy')renderPolicy();if(tab==='leaders')renderLeaders();if(tab==='supervision')renderSupervision();if(tab==='internal')renderInternal();if(tab==='institution')renderInstitution();});});
+
+    document.getElementById('loginBtn').onclick=()=>{if(document.getElementById('adminPwd').value==='admin123'){init();document.getElementById('loginPanel').style.display='none';document.getElementById('adminPanel').style.display='block';renderAnnouncement();}else{document.getElementById('loginError').innerText='密码错误';}};
+    document.getElementById('logoutBtn').onclick=()=>{document.getElementById('loginPanel').style.display='block';document.getElementById('adminPanel').style.display='none';};
+</script>
+</body>
+</html>

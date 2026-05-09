@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>摩亚帝国科技部 · 官网</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{background:#f0f7ff;font-family:system-ui;}
+        .site-wrapper{max-width:1400px;margin:0 auto;background:white;box-shadow:0 0 30px rgba(0,0,0,0.05);}
+        .top-bar{background:#0a2b4e;color:#eef4ff;padding:8px 32px;display:flex;justify-content:space-between;font-size:12px;}
+        .main-header{padding:24px 32px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #d9e6f5;}
+        .logo-area h1{color:#0a5c8e;font-size:28px;}
+        .search-area{background:#f4f9ff;border-radius:40px;padding:5px 12px;}
+        .nav-bar{background:#1f6392;padding:0 32px;}
+        .nav-links{display:flex;list-style:none;gap:2px;}
+        .nav-links li a{display:inline-block;padding:14px 24px;color:white;cursor:pointer;}
+        .nav-links li.active a{background:#0e4b73;border-radius:8px 8px 0 0;}
+        .hero-banner{background:linear-gradient(95deg,#d9ebfa,#eef4fc);margin:20px 32px;border-radius:20px;padding:32px;text-align:center;}
+        .modules-container{display:grid;grid-template-columns:repeat(4,1fr);gap:28px;padding:32px;}
+        .card{background:#fafdff;border-radius:24px;border:1px solid #deeaf3;padding:24px;cursor:pointer;transition:0.2s;}
+        .card:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,0.08);}
+        .card h3{color:#135b8d;margin-bottom:12px;border-left:4px solid #2c7cb6;padding-left:12px;}
+        
+        .org-layout{display:flex;padding:32px;gap:32px;min-height:500px;}
+        .org-sidebar{flex:0 0 260px;background:#fff;border-radius:28px;border:1px solid #deeaf3;overflow:hidden;}
+        .org-sidebar-title{background:#eef4fc;padding:18px 20px;font-weight:600;color:#135b8d;border-bottom:1px solid #dbe9f5;}
+        .org-nav{list-style:none;padding:8px 0;}
+        .org-nav li{padding:14px 24px;cursor:pointer;transition:0.2s;color:#2a5f8a;font-weight:500;border-left:3px solid transparent;}
+        .org-nav li.active{background:#1f6392;color:white;border-left-color:#ffffff;}
+        .org-nav li:not(.active):hover{background:#f5faff;}
+        
+        .org-content{flex:1;background:#fff;border-radius:28px;border:1px solid #deeaf3;padding:28px;}
+        .leaders-grid{display:flex;flex-direction:column;gap:28px;}
+        .leader-card{display:flex;align-items:center;gap:28px;padding:20px;background:#fafdff;border-radius:28px;border:1px solid #e4f0fa;}
+        .avatar-frame{width:100px;height:120px;background:linear-gradient(145deg,#ddeeff,#c8dcf0);border-radius:48% / 52% 48% 48% 52%;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+        .avatar-placeholder{font-size:48px;opacity:0.7;}
+        .leader-name{font-size:22px;font-weight:700;color:#1a5579;margin-bottom:4px;}
+        .leader-position{font-size:16px;color:#3c6e96;background:#eef3fc;display:inline-block;padding:4px 16px;border-radius:40px;}
+        .simple-list{list-style:none;}
+        .simple-list li{padding:14px 0;border-bottom:1px solid #e2effa;}
+        .simple-list li strong{color:#135b8d;}
+        .list-page{padding:32px;}
+        .list-page h2{margin-bottom:24px;}
+        .list-item{padding:12px 0;border-bottom:1px solid #e2effa;cursor:pointer;}
+        .list-title{font-size:18px;font-weight:600;color:#1f6392;}
+        .list-meta{font-size:12px;color:#6f8eac;margin-top:4px;}
+        .pagination{margin-top:24px;display:flex;gap:12px;justify-content:center;}
+        .pagination button{padding:6px 14px;background:#eef3fc;border:none;border-radius:40px;cursor:pointer;}
+        .detail-page{padding:32px;max-width:1000px;margin:0 auto;}
+        .back-btn{background:#1f6392;color:white;border:none;padding:8px 20px;border-radius:40px;margin-bottom:24px;cursor:pointer;}
+        .detail-title{text-align:center;margin-bottom:16px;}
+        .detail-meta{text-align:right;color:#6f8eac;margin-bottom:32px;border-bottom:1px solid #e2effa;padding-bottom:12px;}
+        .detail-content{line-height:1.6;white-space:pre-wrap;}
+        .footer{background:#e9f1f9;text-align:center;padding:20px;font-size:13px;}
+        
+        @media(max-width:1000px){.modules-container{grid-template-columns:repeat(2,1fr);}.org-layout{flex-direction:column;}}
+        @media(max-width:700px){.modules-container{grid-template-columns:1fr;}.leader-card{flex-direction:column;text-align:center;}}
+        .loading{text-align:center;padding:50px;font-size:18px;color:#666;}
+        .error-msg{text-align:center;padding:50px;color:#c23d3d;}
+    </style>
+</head>
+<body>
+<div class="site-wrapper">
+    <div class="top-bar"><div>欢迎访问 摩亚帝国科技部</div><div>设为首页</div></div>
+    <div class="main-header"><div class="logo-area"><h1>摩亚帝国科技部</h1><p>Ministry of Science and Technology of the Moya Empire</p></div><div class="search-area"><input placeholder="搜索"><button>🔍</button></div></div>
+    <div class="nav-bar"><ul class="nav-links" id="topNav"><li data-page="home" class="active"><a>首页</a></li><li data-page="institution"><a>机构职能</a></li><li data-page="announcement"><a>政务发布</a></li><li data-page="policy"><a>政策解读</a></li><li data-page="access"><a>访问模块</a></li></ul></div>
+    <div id="appRoot"><div class="loading">加载中...</div></div>
+    <div class="footer">数据来自官方发布 | 科技部政务公开</div>
+</div>
+
+<script>
+    // ================= 数据加载 =================
+    let siteData = {
+        announcement: [],
+        policy: [],
+        leaders: [],
+        supervision: [],
+        internal: [],
+        institution: []
+    };
+    
+    let currentTab = 'home';
+    let currentPage = 1;
+    let currentDetailId = null;
+    let currentDetailType = null;
+    let currentOrgSub = 'leaders';
+    const pageSize = 5;
+    
+    async function loadData() {
+        try {
+            const response = await fetch('./data.json?v=' + Date.now());
+            if (response.ok) {
+                const json = await response.json();
+                if (json.moya_announcement) siteData.announcement = json.moya_announcement;
+                if (json.moya_policy) siteData.policy = json.moya_policy;
+                if (json.moya_leaders) siteData.leaders = json.moya_leaders;
+                if (json.moya_supervision) siteData.supervision = json.moya_supervision;
+                if (json.moya_internal) siteData.internal = json.moya_internal;
+                if (json.moya_institution) siteData.institution = json.moya_institution;
+                console.log('数据加载成功');
+            } else {
+                setDefaultData();
+            }
+        } catch(e) {
+            console.log('加载data.json失败，使用默认数据');
+            setDefaultData();
+        }
+        render();
+    }
+    
+    function setDefaultData() {
+        siteData = {
+            announcement: [{ id:'a1', title:'关于推动星际科技创新的若干意见', date:'2025-04-27', department:'办公厅', summary:'推动星际科技高质量发展...', fullContent:'这里是完整的政策正文。' }],
+            policy: [{ id:'p1', title:'《星际科技成果转化条例》解读', date:'2025-04-26', author:'政策研究室', summary:'详细解读转化流程及激励措施...', fullContent:'这里是完整的解读正文。' }],
+            leaders: [{ id:'l1', name:'张伟', position:'部长', desc:'负责全面工作，分管战略规划与星际合作。' }],
+            supervision: [{ id:'s1', title:'机构概况', content:'负责监督科技部及直属单位纪律检查、廉政教育、信访举报核查等工作。' }],
+            internal: [{ id:'i1', name:'办公厅', desc:'负责机关日常运转工作。' }],
+            institution: [{ id:'inst1', name:'科技发展研究中心', desc:'从事科技战略、政策、预测等方面的研究。' }]
+        };
+    }
+    
+    function escapeHtml(s) { if(!s) return ''; return s.replace(/[&<>]/g, m => m==='&'?'&amp;':m==='<'?'&lt;':'&gt;'); }
+    
+    function renderHome() {
+        return `<div class="hero-banner"><h2>星海协同 · 科技创新引领未来</h2><p>推动星际科技高质量发展，服务帝国宏伟蓝图</p></div>
+        <div class="modules-container">
+            <div class="card" onclick="switchTab('institution')"><h3>🏛️ 政府机构</h3><p>部领导、监察组、内设机构等</p><span>点击进入 →</span></div>
+            <div class="card" onclick="switchTab('announcement')"><h3>📰 政务发布</h3><p>最新科技政策与工作动态</p><span>点击进入 →</span></div>
+            <div class="card" onclick="switchTab('policy')"><h3>📖 政策解读</h3><p>深度解读帝国科技发展方针</p><span>点击进入 →</span></div>
+            <div class="card" onclick="switchTab('access')"><h3>🌐 访问模块</h3><p>数据开放、部长信箱等互动服务</p><span>点击进入 →</span></div>
+        </div>`;
+    }
+    
+    function renderInstitution() {
+        let rightContent = '';
+        if (currentOrgSub === 'leaders') {
+            rightContent = `<div class="leaders-grid">${siteData.leaders.map(l => `
+                <div class="leader-card"><div class="avatar-frame"><div class="avatar-placeholder">👤</div></div>
+                <div><div class="leader-name">${escapeHtml(l.name)}</div><div class="leader-position">${escapeHtml(l.position)}</div><div style="margin-top:12px;">${escapeHtml(l.desc)}</div></div></div>
+            `).join('')}${siteData.leaders.length === 0 ? '<div>暂无数据</div>' : ''}</div>`;
+        } else if (currentOrgSub === 'supervision') {
+            rightContent = `<div><h3>⚖️ 帝国法权监察组</h3><ul class="simple-list">${siteData.supervision.map(s => `<li><strong>${escapeHtml(s.title)}</strong><br>${escapeHtml(s.content)}</li>`).join('')}${siteData.supervision.length===0?'<li>暂无数据</li>':''}</ul></div>`;
+        } else if (currentOrgSub === 'internal') {
+            rightContent = `<div><h3>📂 内设机构</h3><ul class="simple-list">${siteData.internal.map(i => `<li><strong>${escapeHtml(i.name)}</strong><br>${escapeHtml(i.desc)}</li>`).join('')}${siteData.internal.length===0?'<li>暂无数据</li>':''}</ul></div>`;
+        } else {
+            rightContent = `<div><h3>🏢 事业单位</h3><ul class="simple-list">${siteData.institution.map(inst => `<li><strong>${escapeHtml(inst.name)}</strong><br>${escapeHtml(inst.desc)}</li>`).join('')}${siteData.institution.length===0?'<li>暂无数据</li>':''}</ul></div>`;
+        }
+        return `<div class="org-layout"><div class="org-sidebar"><div class="org-sidebar-title">政府机构</div><ul class="org-nav">
+            <li data-org="leaders" class="${currentOrgSub === 'leaders' ? 'active' : ''}">👥 部领导</li>
+            <li data-org="supervision" class="${currentOrgSub === 'supervision' ? 'active' : ''}">⚖️ 帝国法权监察组</li>
+            <li data-org="internal" class="${currentOrgSub === 'internal' ? 'active' : ''}">📂 内设机构</li>
+            <li data-org="institution" class="${currentOrgSub === 'institution' ? 'active' : ''}">🏢 事业单位</li>
+        </ul></div><div class="org-content">${rightContent}</div></div>`;
+    }
+    
+    function renderList(type, title, metaLabel) {
+        const data = siteData[type];
+        const total = Math.max(1, Math.ceil(data.length / pageSize));
+        const start = (currentPage - 1) * pageSize;
+        const pageData = data.slice(start, start + pageSize);
+        return `<div class="list-page"><h2>${title}</h2>${pageData.map(item => `
+            <div class="list-item" onclick="goToDetail('${type}', '${item.id}')">
+                <div class="list-title">📄 ${escapeHtml(item.title)}</div>
+                <div class="list-meta">${item.date} | ${metaLabel}：${escapeHtml(item.department || item.author)}</div>
+            </div>`).join('')}${pageData.length === 0 ? '<div>暂无内容</div>' : ''}
+            <div class="pagination"><button ${currentPage===1?'disabled':''} onclick="changePage(-1)">上一页</button><span>第 ${currentPage} / ${total} 页</span><button ${currentPage>=total?'disabled':''} onclick="changePage(1)">下一页</button></div></div>`;
+    }
+    
+    function renderDetail(type) {
+        const item = siteData[type].find(i => i.id === currentDetailId);
+        if (!item) return '<div class="detail-page">内容不存在</div>';
+        const metaLabel = type === 'announcement' ? '发布部门' : '作者';
+        return `<div class="detail-page"><button class="back-btn" onclick="backToList()">← 返回列表</button>
+            <div class="detail-title"><h1>${escapeHtml(item.title)}</h1></div>
+            <div class="detail-meta">发布时间：${item.date} | ${metaLabel}：${escapeHtml(item.department || item.author)}</div>
+            <div class="detail-content">${escapeHtml(item.fullContent || '').replace(/\n/g,'<br>')}</div></div>`;
+    }
+    
+    function renderAccess() { return `<div class="list-page"><h2>🌐 访问模块</h2><p>部长信箱、数据开放平台等建设中</p></div>`; }
+    
+    function render() {
+        const root = document.getElementById('appRoot');
+        if (currentTab === 'home') root.innerHTML = renderHome();
+        else if (currentTab === 'institution') root.innerHTML = renderInstitution();
+        else if (currentTab === 'access') root.innerHTML = renderAccess();
+        else if (currentTab === 'announcement') root.innerHTML = renderList('announcement', '📰 政务发布', '发布部门');
+        else if (currentTab === 'policy') root.innerHTML = renderList('policy', '📖 政策解读', '作者');
+        else if (currentTab === 'detail') root.innerHTML = renderDetail(currentDetailType);
+        
+        document.querySelectorAll('.org-nav li').forEach(li => {
+            li.onclick = () => { currentOrgSub = li.getAttribute('data-org'); render(); };
+        });
+        document.querySelectorAll('#topNav li').forEach(li => {
+            const page = li.getAttribute('data-page');
+            let isActive = (currentTab === 'announcement' || (currentTab === 'detail' && currentDetailType === 'announcement')) && page === 'announcement';
+            if (!isActive) isActive = (currentTab === 'policy' || (currentTab === 'detail' && currentDetailType === 'policy')) && page === 'policy';
+            if (!isActive) isActive = page === currentTab;
+            li.classList.toggle('active', isActive);
+        });
+    }
+    
+    window.switchTab = (tab) => { currentTab = tab; currentPage = 1; currentDetailId = null; render(); };
+    window.goToDetail = (type, id) => { currentDetailType = type; currentDetailId = id; currentTab = 'detail'; render(); };
+    window.backToList = () => { currentTab = currentDetailType; currentPage = 1; currentDetailId = null; render(); };
+    window.changePage = (delta) => { currentPage += delta; render(); };
+    
+    document.querySelectorAll('#topNav li').forEach(li => { li.onclick = () => switchTab(li.getAttribute('data-page')); });
+    
+    loadData();
+</script>
+</body>
+</html>
